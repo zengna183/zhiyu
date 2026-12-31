@@ -35,7 +35,21 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),ser
  await click('back')
  await has('测试标题')
  await click('back')
+ await p.emulateMedia({reducedMotion:'reduce'})
  await click('nav:2')
+ assert.equal(await p.locator('.drill .symbol').count(),3)
+ assert.equal(await p.locator('nav i').evaluate(el=>el.getAnimations().length),0)
+ for(const [width,height] of [[320,568],[430,932],[800,900],[390,844]]){
+  await p.setViewportSize({width,height})
+  const fit=await p.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect()
+   return document.documentElement.scrollWidth<=innerWidth &&
+    Math.abs(rect('nav .on').x-rect('nav i').x)<1 &&
+    Math.abs(rect('nav .on').width-rect('nav i').width)<1
+  })
+  assert.ok(fit,'Layout width '+width)
+ }
+ await p.emulateMedia({reducedMotion:'no-preference'})
  await click('lab:2')
  await has('选提频')
  await p.locator('#r1').fill('6')
@@ -63,4 +77,3 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),ser
  console.log('PASS')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())
-

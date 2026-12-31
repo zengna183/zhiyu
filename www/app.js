@@ -3,6 +3,10 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const cats=['商业与业务','需求与设计','数据分析','产品策略','技术与 AI','项目管理']
 const inds='电商 本地生活 内容社区 视频娱乐 社交通信 游戏 AI产品 企业服务 效率工具 搜索 广告 出行 旅游 金融 教育 招聘'.split(' ')
 const paths={
+database:'M4 6a8 3.3 0 1 0 16 0 8 3.3 0 1 0-16 0M4 6v12a8 3.3 0 0 0 16 0V6M4 12a8 3.3 0 0 0 16 0',
+bars:'M3 20h18M5 16v-5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v5M11 16V5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v11M17 16V9a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7',
+route:'M12 21v-5c0-4-6.5-4-6.5-9V4M2 7.5 5.5 4 9 7.5M12 16c0-4 6.5-4 6.5-9V4M15 7.5 18.5 4 22 7.5',
+compass:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0M16.5 7.5l-3 6-6 3 3-6z',
 logo:'M1 15C7 15 8 6 12 6S17 14 23 14Q14 19 1 17',
 sun:'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
 books:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -15,7 +19,7 @@ const header=(t,r='')=>'<header>'+btn('back',icon('back'),'','返回')+t+(r||'<s
 const box=t=>'<div class=box>'+t+'</div>',bottom=t=>'<div class=bottom>'+t+'</div>'
 const pair=(a,b)=>'<div class=pair>'+a+b+'</div>', title=t=>'<h1>'+t+'</h1>'
 const navs=['今日','知识库','实战','我的']
-const nav=i=>'<div class=spacer></div><nav>'+navs.map((t,j)=>btn('nav:'+j,icon(['sun','books','code','user'][j])+t,i===j?'on':'')).join('')+'</nav>'
+const nav=i=>'<div class=spacer></div><nav aria-label="主导航"><i aria-hidden="true"></i>'+navs.map((t,j)=>btn('nav:'+j,icon(['sun','books','compass','user'][j])+t,i===j?'on':'')).join('')+'</nav>'
 function day(n=0){let d=new Date(); d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const defaults=()=>({limit:10,levels:[],groups:[],industries:[],marks:[],history:{},dates:{},font:17,light:100,contrast:false,quiet:false})
 let u={...defaults(),...JSON.parse(localStorage.zhiyu||'{}')}, db=JSON.parse(localStorage.pack||'{"version":0,"cards":[]}'),page='0',stack=[],cat=-1,filter='',query='',fav=false,selected,answer,face=0,timer
@@ -91,7 +95,14 @@ function study(){
  heading+'<p>'+esc(c.definition)+'</p>'+(c.formula?'<div class=formula>'+esc(c.formula)+'</div>':'')+(c.image?'<img style="max-width:100%" src="'+esc(c.image)+'" alt="知识图解">':'')+'<h3 class=accent>举个例子</h3><p>'+esc(c.example)+'</p>'+(browse?links(c):'')+bottom(btn('face:1','看工作应用　→','primary')))
 }
 const drills=['SQL 查询','指标计算','策略模拟']
-function practice(){return title('实战')+'<small>动手写 SQL、算指标、做决策</small><h3>选择练习</h3>'+drills.map((t,i)=>btn('lab:'+i,icon(['code','chart','rev'][i])+'<div class=grow style="text-align:left"><h2>'+t+'</h2><small>'+['从订单表里找答案','算清每一笔账','比较方案的成本'][i]+'</small></div>'+icon('next'),'glass drill')).join('')+(u.recent!=null?'<h3>最近练习</h3>'+box(item('lab:'+u.recent,drills[u.recent],'继续')):'')+nav(2)}
+function practice(){
+ const labels=['查询去重后的买家人数','算出每笔订单的平均金额','比较拉新与提频的成本']
+ const list=drills.map((t,i)=>btn('lab:'+i,
+  '<span class="symbol">'+icon(['database','bars','route'][i])+'</span>'+
+  '<span class="grow"><b>'+t+'</b><small>'+labels[i]+'</small></span>'+icon('next'),'glass drill')).join('')
+ const recent=u.recent==null?'':'<section class="recent"><h2>最近练习</h2>'+box(item('lab:'+u.recent,drills[u.recent],'继续'))+'</section>'
+ return '<section class="practice">'+title('实战')+'<div class="drills">'+list+'</div>'+recent+'</section>'+nav(2)
+}
 function sim(){
  return header('策略模拟')+title('多卖一万单 · 模拟')+'<small>比较当月成本，假设每单贡献利润相同。</small>'+box(['每位新客成本','老客每增一单'].map((t,i)=>'<label class=item style="display:block">'+t+'　<output></output><input id=r'+i+' type=range min=1 max='+(i?10:50)+' value='+(i?3:24)+'></label>').join(''))+'<small>每位新客当月下 4 单，需新增 2500 人。</small><section id=compare></section>'+bottom(pair(btn('reset','重置','secondary'),btn('back','完成','primary')))
 }
@@ -164,8 +175,21 @@ function style(){
  document.body.className=(['0','done'].includes(page)?'scenic ':'')+(u.quiet?'quiet ':'')+(u.contrast?'contrast':'')
 }
 function draw(){
+ const oldPill=$('nav i')?.getBoundingClientRect()
+ document.body.dataset.page=page
  style()
  root.innerHTML=({'0':home,'1':library,'2':practice,'3':profile,study,card:study,sim,calc,sql,backup,read:reading,update:updates,done:()=>'<div class=spacer></div><section class=center>'+icon('check')+title('本轮学习完成')+'<p>今日新学 '+count()[0]+' 张　复习 '+count()[1]+' 张</p></section><div style="flex:5"></div>'+btn('nav:0','返回今日','primary')})[page]()
+ const active=$('nav .on')
+ if(active){
+  active.setAttribute('aria-current','page')
+  const pill=$('nav i')
+  pill.style.setProperty('--index',Array.from(active.parentNode.querySelectorAll('button')).indexOf(active))
+
+  if(oldPill&&!u.quiet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const dx=oldPill.left-pill.getBoundingClientRect().left
+   if(Math.abs(dx)>1)pill.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.85,.25,1)'})
+  }
+ }
  if(page==='sim')compare()
  window.scrollTo(0,0)
 }
@@ -251,4 +275,3 @@ window.Capacitor?.Plugins?.App?.addListener('backButton',()=>{
  else if(page!=='0'){page='0';draw()}
  else window.Capacitor.Plugins.App.exitApp()
 })
-
