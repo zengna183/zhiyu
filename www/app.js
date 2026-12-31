@@ -3,6 +3,8 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const cats=['商业与业务','需求与设计','数据分析','产品策略','技术与 AI','项目管理']
 const inds='电商 本地生活 内容社区 视频娱乐 社交通信 游戏 AI产品 企业服务 效率工具 搜索 广告 出行 旅游 金融 教育 招聘'.split(' ')
 const paths={
+down:'M5 9l7 7 7-7',
+chip:'M7 5h10q2 0 2 2v10q0 2-2 2H7q-2 0-2-2V7q0-2 2-2ZM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
 database:'M4 6a8 3.3 0 1 0 16 0 8 3.3 0 1 0-16 0M4 6v12a8 3.3 0 0 0 16 0V6M4 12a8 3.3 0 0 0 16 0',
 bars:'M3 20h18M5 16v-5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v5M11 16V5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v11M17 16V9a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7',
 route:'M12 21v-5c0-4-6.5-4-6.5-9V4M2 7.5 5.5 4 9 7.5M12 16c0-4 6.5-4 6.5-9V4M15 7.5 18.5 4 22 7.5',
@@ -37,7 +39,7 @@ function queue(review){
 function streak(){let i=count().some(Boolean)?0:1,n=0;while(count(day(-i++)).some(Boolean))n++;return n}
 function home(){
  const label=u.groups.join('、')||u.industries.join('、')||'全部知识'
- return '<header><div class=brand>'+icon('logo')+'知 屿</div>'+btn('calendar',icon('cal'),'','学习日历')+'</header>'+btn('scope',esc(label.length>10?label.slice(0,9)+'…':label)+' ﹀','pill')+'<div class=spacer style="flex:12"></div>'+
+ return '<header><div class=brand>'+icon('logo')+'知 屿</div>'+btn('calendar',icon('cal'),'','学习日历')+'</header>'+btn('scope','<span>'+esc(label)+'</span>'+icon('down'),'pill',esc('学习范围，'+label))+'<div class=spacer style="flex:12"></div>'+
  (db.cards.length?pair(...['开始学习','复习'].map((t,i)=>{
  let s=u.sessions?.[i],n=s?s.ids.length:queue(i).length
  return btn('start:'+i,icon(i?'rev':'play')+(s?'继续'+(i?'复习':'学习'):t)+'<small>'+n+(i?' 张待复习':' 张新卡')+'</small>','glass hero')
@@ -57,11 +59,15 @@ function results(){
  const list=db.cards.filter(c=>(!fav||marked(c.id))&&(cat<0||c.group===cats[cat])&&(!filter||c.topic===filter)&&[c.title,c.en,c.aliases,c.industry,c.topic,c.type,c.level,c.scenario,c.tools,c.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  return list.map(c=>'<div class="item">'+btn('open:'+c.id,'<span><h3>'+esc(c.title)+'</h3><em>'+esc(c.en)+'</em></span>','grow item')+btn('mark:'+c.id,icon('mark',marked(c.id)),'','收藏')+'</div>').join('')||'<p>暂无匹配的知识点</p>'
 }
+function librarySwitch(){
+ return '<div class="library-switch" role="group" aria-label="知识库筛选" data-fav="'+fav+'">'+
+  ['全部','已收藏'].map((label,i)=>'<button data-a="fav:'+i+'" aria-pressed="'+(!!i===fav)+'">'+label+'</button>').join('')+'</div>'
+}
 function library(){
  let topics=[...new Set(db.cards.filter(c=>c.group===cats[cat]).map(c=>c.topic))]
- return (cat<0?title('知识库'):header(cats[cat]))+'<input id=search type=search placeholder="搜索知识点、别名" value="'+esc(query)+'">'+(cat<0?'<div class=tabs>'+['全部','已收藏'].map((t,i)=>btn('fav:'+i,t,!!i===fav?'on':'')).join('')+'</div>':'<div class=wrap>'+['',...topics].map((t,i)=>btn('filter:'+i,esc(t||'全部'),'chip '+(filter===t?'on':''))).join('')+'</div>')+'<section id=list>'+libList()+'</section>'+nav(1)
+ return (cat<0?title('知识库'):header(cats[cat]))+'<input id=search type=search placeholder="搜索知识点、别名" value="'+esc(query)+'">'+(cat<0?librarySwitch():'<div class=wrap>'+['',...topics].map((t,i)=>btn('filter:'+i,esc(t||'全部'),'chip '+(filter===t?'on':''))).join('')+'</div>')+'<section id=list>'+libList()+'</section>'+nav(1)
 }
-function libList(){return cat<0&&!query&&!fav?'<h3 style="margin:14px 0">专业能力</h3>'+box(cats.map((t,i)=>item('cat:'+i,t,db.cards.filter(c=>c.group===t).length+' 张',['books','play','chart','rev','code','cal'][i])).join('')):results()}
+function libList(){return cat<0&&!query&&!fav?'<h3 style="margin:14px 0">专业能力</h3>'+box(cats.map((t,i)=>item('cat:'+i,t,db.cards.filter(c=>c.group===t).length+' 张',['books','play','chart','rev','chip','cal'][i])).join('')):results()}
 let mode=0
 function start(i){
  mode=i;u.sessions??={};let s=u.sessions[i]
@@ -212,7 +218,15 @@ document.addEventListener('click',async e=>{
  case 'week':offset+=n;return calendar()
  case 'start':return start(n)
  case 'cat':cat=n;filter='';break
- case 'fav':fav=!!n;break
+ case 'fav':{
+  if(fav===!!n)return
+  fav=!!n
+  const control=$('.library-switch')
+  control.dataset.fav=String(fav)
+  control.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)))
+  $('#list').innerHTML=libList()
+  return
+ }
  case 'favorites':fav=true;cat=-1;query=filter='';return go('1')
  case 'filter':filter=['',...new Set(db.cards.filter(c=>c.group===cats[cat]).map(c=>c.topic))][n];break
  case 'related':trail.push([selected,face]);selected=find(v);face=0;break
