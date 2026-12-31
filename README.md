@@ -14,7 +14,7 @@
 
 ## 发布和回滚
 
-网页构建结果位于 dist，部署到 HTTPS 后可通过 Safari 添加到主屏幕。Android 调试包可在配置好 Android SDK 和 JDK 21 后运行 npx cap add android、npx cap sync android，再在 android 目录运行 Gradle 的 assembleDebug 任务。此版本不含自动部署工作流。
+GitHub Actions 在测试后打包网页和 Android 调试 APK。调试包仅供测试。网页部署到 HTTPS 后可通过 Safari 添加到主屏幕。仓库 Settings → Pages 选择 GitHub Actions 后可手动运行 Publish Pages。
 
 在工作区干净时，可执行 git switch -c restore-v1 v1.0.0-source 从空库版本建立恢复分支。撤销单次改动使用 git revert 提交号，保留历史。代码回滚不修改设备上的学习记录。
 
