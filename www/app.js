@@ -3,6 +3,11 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const cats=['商业与业务','需求与设计','数据分析','产品策略','技术与 AI','项目管理']
 const inds='电商 本地生活 内容社区 视频娱乐 社交通信 游戏 AI产品 企业服务 效率工具 搜索 广告 出行 旅游 金融 教育 招聘'.split(' ')
 const paths={
+read:'M3 19 9 5l6 14M5 14h8M16 12q5-3 5 1v6m0-5q-7 0-5 4 2 2 5-1',
+backup:'M12 15V3M7 8l5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',
+update:'M20 9a8.5 8.5 0 0 0-15-2L3 10m0-6v6h6M4 15a8.5 8.5 0 0 0 15 2l2-3m0 6v-6h-6',
+info:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0M12 11v6M12 7v.4',
+search:'M3 10.5a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0M16 16l5 5',
 down:'M5 9l7 7 7-7',
 chip:'M7 5h10q2 0 2 2v10q0 2-2 2H7q-2 0-2-2V7q0-2 2-2ZM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
 database:'M4 6a8 3.3 0 1 0 16 0 8 3.3 0 1 0-16 0M4 6v12a8 3.3 0 0 0 16 0V6M4 12a8 3.3 0 0 0 16 0',
@@ -39,17 +44,17 @@ function queue(review){
 function streak(){let i=count().some(Boolean)?0:1,n=0;while(count(day(-i++)).some(Boolean))n++;return n}
 function home(){
  const label=u.groups.join('、')||u.industries.join('、')||'全部知识'
- return '<header><div class=brand>'+icon('logo')+'知 屿</div>'+btn('calendar',icon('cal'),'','学习日历')+'</header>'+btn('scope','<span>'+esc(label)+'</span>'+icon('down'),'pill',esc('学习范围，'+label))+'<div class=spacer style="flex:12"></div>'+
+ return '<header><div class=brand>'+icon('logo')+'知屿</div>'+btn('calendar',icon('cal'),'','学习日历')+'</header>'+btn('scope','<span>'+esc(label)+'</span>'+icon('down'),'pill',esc('学习范围，'+label))+'<div class=spacer style="flex:12"></div>'+
  (db.cards.length?pair(...['开始学习','复习'].map((t,i)=>{
  let s=u.sessions?.[i],n=s?s.ids.length:queue(i).length
  return btn('start:'+i,icon(i?'rev':'play')+(s?'继续'+(i?'复习':'学习'):t)+'<small>'+n+(i?' 张待复习':' 张新卡')+'</small>','glass hero')
- })):box('<div class=center style="padding:20px 0">'+icon('books')+'<h2>知识库还是空的</h2><p style="margin:10px 0 18px">导入知识包后，就可以开始学习。</p>'+btn('import','导入知识包','primary')+btn('update','检查更新','secondary')+'</div>'))+nav(0)
+ })):box('<div class="center empty-home">'+icon('books')+'<h2>知识库还是空的</h2><p>导入知识包后，就可以开始学习。</p>'+btn('import','导入知识包','primary')+btn('update','检查更新','secondary')+'</div>'))+nav(0)
 }
 let draft,expanded=false,offset=0
 function sheet(t,body){dlg.innerHTML='<header><h2>'+t+'</h2>'+btn('close','完成','accent')+'</header>'+body;if(!dlg.open)dlg.showModal()}
 const levels=['L1 入门','L2 应用','L3 进阶']
 function scope(){
- sheet('学习范围','<h3>业务方向</h3><div class=wrap>'+['全部行业',...inds.slice(0,expanded?16:5)].map((t,i)=>btn('ind:'+i,t,'chip '+((i?draft.industries.includes(t):!draft.industries.length)?'on':''))).join('')+(expanded?'':btn('more','更多 ›','chip'))+'</div><h3>学习难度</h3><div class=wrap>'+levels.map((t,i)=>btn('level:'+i,t,'chip '+(!draft.levels.length||draft.levels.includes(t.slice(0,2))?'on':''))).join('')+'</div><small>不选时包含全部难度</small><h3>专业能力</h3>'+cats.map((t,i)=>btn('group:'+i,(draft.groups.includes(t)?'☑':'□')+'　'+t,'item')).join('')+'<div class=row>每日新卡'+btn('minus','−')+draft.limit+btn('plus','＋')+'</div>')
+ sheet('学习范围','<section class=scope-options><h3>业务方向</h3><div class=wrap>'+['全部行业',...inds.slice(0,expanded?16:4)].map((t,i)=>btn('ind:'+i,t,'chip '+((i?draft.industries.includes(t):!draft.industries.length)?'on':''))).join('')+(expanded?'':btn('more','更多 ›','chip'))+'</div><h3>学习难度</h3><div class=wrap>'+levels.map((t,i)=>btn('level:'+i,t,'chip '+(!draft.levels.length||draft.levels.includes(t.slice(0,2))?'on':''))).join('')+'</div><small>不选时包含全部难度</small><h3>专业能力</h3><div class=group-options>'+cats.map((t,i)=>btn('group:'+i,'<span>'+t+'</span>'+icon('check'),'item '+(draft.groups.includes(t)?'chosen':''))).join('')+'</div><div class="row limit"><span class=grow>每日新卡</span>'+btn('minus','−')+draft.limit+btn('plus','＋')+'</div></section>')
 }
 function calendar(){
  const d=new Date(day(offset)+'T12:00:00'),mon=offset-(d.getDay()+6)%7
@@ -65,9 +70,9 @@ function librarySwitch(){
 }
 function library(){
  let topics=[...new Set(db.cards.filter(c=>c.group===cats[cat]).map(c=>c.topic))]
- return (cat<0?title('知识库'):header(cats[cat]))+'<input id=search type=search placeholder="搜索知识点、别名" value="'+esc(query)+'">'+(cat<0?librarySwitch():'<div class=wrap>'+['',...topics].map((t,i)=>btn('filter:'+i,esc(t||'全部'),'chip '+(filter===t?'on':''))).join('')+'</div>')+'<section id=list>'+libList()+'</section>'+nav(1)
+ return (cat<0?title('知识库'):header(cats[cat]))+'<label class="search-field">'+icon('search')+'<input id=search type=search placeholder="搜索知识点、别名" value="'+esc(query)+'"></label>'+(cat<0?librarySwitch():'<div class=wrap>'+['',...topics].map((t,i)=>btn('filter:'+i,esc(t||'全部'),'chip '+(filter===t?'on':''))).join('')+'</div>')+'<section id=list>'+libList()+'</section>'+nav(1)
 }
-function libList(){return cat<0&&!query&&!fav?'<h3 style="margin:14px 0">专业能力</h3>'+box(cats.map((t,i)=>item('cat:'+i,t,db.cards.filter(c=>c.group===t).length+' 张',['books','play','chart','rev','chip','cal'][i])).join('')):results()}
+function libList(){return cat<0&&!query&&!fav?'<h3 class="group-title">专业能力</h3>'+box(cats.map((t,i)=>item('cat:'+i,t,db.cards.filter(c=>c.group===t).length+' 张',['books','play','chart','rev','chip','cal'][i])).join('')):results()}
 let mode=0
 function start(i){
  mode=i;u.sessions??={};let s=u.sessions[i]
@@ -140,7 +145,7 @@ function run(){
  w.onerror=()=>finish('引擎加载失败，请检查离线包。')
  w.postMessage($('textarea').value)
 }
-function profile(){return title('我的')+'<div class=cover></div><div class=row>连续学习 '+streak()+' 天<span>已学 '+Object.keys(u.history).length+' 张</span></div>'+box(item('favorites','我的收藏',u.marks.length,'mark')+item('scope','学习范围','','chart')+item('read','阅读设置'))+box(item('backup','数据备份')+item('update','知识库更新')+item('version','应用版本','1.0.0'))+nav(3)}
+function profile(){return title('我的')+'<div class=cover></div><div class=row>连续学习 '+streak()+' 天<span>已学 '+Object.keys(u.history).length+' 张</span></div>'+box(item('favorites','我的收藏',u.marks.length,'mark')+item('scope','学习范围','','chart')+item('read','阅读设置','','read'))+box(item('backup','数据备份','','backup')+item('update','知识库更新','','update')+item('version','应用版本','1.0.3','info'))+nav(3)}
 function reading(){return header('阅读设置')+box('<div class=item><p>山色渐深，湖面映着最后一抹晚霞。</p></div>')+'正文字号<div class=tabs>'+['小','标准','大','特大'].map((t,i)=>btn('font:'+i,t,[15,17,19,22][i]===u.font?'on':'')).join('')+'</div><label>背景亮度<input id=light type=range min=40 max=120 value="'+u.light+'"></label>'+box(['quiet','contrast'].map((k,i)=>'<label class=item><span class=grow>'+['减少动态效果','增强对比度'][i]+'</span><input type=checkbox id='+k+(u[k]?' checked':'')+'></label>').join(''))}
 const url='https://raw.githubusercontent.com/zengna183/zhiyu/main/www/cards.json'
 let pending=null,message=''
@@ -253,7 +258,7 @@ document.addEventListener('click',async e=>{
  case 'import':case 'restore':return loadFile(a==='restore')
  case 'export':{
  let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({format:'zhiyu-v1',state:u})],{type:'application/json'}));l.download='zhiyu-'+day()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);u.exported=day();save();break}
- case 'version':draft=null;return sheet('知屿 1.0.0','<p>本地离线版 · 学习记录不上传</p><a style="color:white" href="https://github.com/zengna183/zhiyu/actions" target="_blank" rel="noopener">查看应用构建 ↗</a>')
+ case 'version':draft=null;return sheet('知屿 1.0.3','<p>本地离线版 · 学习记录不上传</p><a style="color:white" href="https://github.com/zengna183/zhiyu/actions" target="_blank" rel="noopener">查看应用构建 ↗</a>')
  case 'update':pending=null;message='';return go('update')
  case 'check':
  message='正在检查…';draw()
